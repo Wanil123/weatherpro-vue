@@ -4,7 +4,7 @@
     role="region"
     :aria-label="t('forecastAria')"
   >
-    <h3 class="text-xs sm:text-sm font-semibold mb-4 sm:mb-5 flex items-center gap-2 text-white/60 uppercase tracking-wider">
+    <h3 class="text-xs sm:text-sm font-semibold mb-4 sm:mb-5 flex items-center gap-2 text-slate-200 uppercase tracking-wider">
       <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
       </svg>
@@ -12,7 +12,7 @@
     </h3>
 
     <!-- État vide -->
-    <p v-if="!items.length" class="text-xs text-white/40 py-2">{{ t('noForecast') }}</p>
+    <p v-if="!items.length" class="text-sm text-slate-300 py-2">{{ t('noForecast') }}</p>
 
     <TransitionGroup
       v-else

@@ -32,6 +32,9 @@ export function formatCurrent(raw, lang = 'fr') {
   return {
     city: raw.place?.name || '—',
     country: raw.place?.country || '',
+    countryCode: raw.place?.countryCode || raw.place?.country_code || '',
+    lat: num(raw.place?.lat ?? raw.place?.latitude),
+    lon: num(raw.place?.lon ?? raw.place?.longitude),
     temperature: num(c.temperature_2m),
     feelsLike: num(c.apparent_temperature),
     description,

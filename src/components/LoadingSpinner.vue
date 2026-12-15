@@ -2,6 +2,7 @@
   <Teleport to="body">
     <Transition name="loader">
       <div
+        v-show="visible"
         class="fixed inset-0 grid place-items-center z-50"
         style="background: rgba(5, 5, 16, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);"
         role="status"
@@ -23,8 +24,8 @@
 
           <!-- Texte -->
           <div class="text-center">
-            <p class="text-sm font-medium text-white/60 tracking-wide">{{ t('loadingText') }}</p>
-            <p class="text-xs text-white/25 mt-1">{{ t('loadingSubtext') }}</p>
+            <p class="text-sm font-medium text-slate-100 tracking-wide">{{ t('loadingText') }}</p>
+            <p class="text-xs text-slate-300 mt-1">{{ t('loadingSubtext') }}</p>
           </div>
 
           <span class="sr-only">{{ t('loadingSr') }}</span>
@@ -35,9 +36,12 @@
 </template>
 
 <script setup>
+import { onMounted, ref } from 'vue'
 import { useI18n } from '../i18n/useI18n'
 
 const { t } = useI18n()
+const visible = ref(false)
+onMounted(() => { visible.value = true })
 </script>
 
 <style scoped>

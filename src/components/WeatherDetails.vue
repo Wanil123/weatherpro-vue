@@ -6,14 +6,14 @@
     role="region"
     :aria-label="t('detailsAria')"
   >
-    <h3 class="text-xs sm:text-sm font-semibold mb-4 sm:mb-5 flex items-center gap-2 text-white/50 uppercase tracking-wider">
+    <h3 class="text-xs sm:text-sm font-semibold mb-4 sm:mb-5 flex items-center gap-2 text-slate-200 uppercase tracking-wider">
       <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
       </svg>
       {{ t('detailsTitle') }}
     </h3>
 
-    <dl class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5">
+    <dl class="grid grid-cols-2 gap-2 sm:gap-2.5">
       <div
         v-for="(detail, index) in details"
         :key="detail.key"
@@ -25,7 +25,7 @@
                :style="`background: ${detail.color}15; border: 1px solid ${detail.color}20;`">
             <component :is="detail.icon" class="w-3 h-3 sm:w-3.5 sm:h-3.5" :style="`color: ${detail.color}`" aria-hidden="true" />
           </div>
-          <dt class="text-[10px] sm:text-[11px] font-medium text-white/50 uppercase tracking-wider truncate">{{ detail.label }}</dt>
+          <dt class="text-[11px] font-medium text-slate-300 uppercase tracking-wider">{{ detail.label }}</dt>
         </div>
         <dd class="text-base sm:text-lg font-bold text-white/90 font-mono">{{ detail.value }}</dd>
       </div>

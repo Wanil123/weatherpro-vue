@@ -4,7 +4,7 @@
       <!-- Search input -->
       <div class="relative">
         <div class="absolute inset-y-0 left-0 pl-3 sm:pl-4 flex items-center pointer-events-none" aria-hidden="true">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 transition-colors duration-300" :class="isFocused ? 'text-sky-400' : 'text-white/30'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" focusable="false">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 transition-colors duration-300" :class="isFocused ? 'text-sky-300' : 'text-slate-300'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" focusable="false">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
@@ -127,7 +127,7 @@ function clear() {
 }
 
 .search-input::placeholder {
-  color: rgba(255, 255, 255, 0.3);
+  color: #cbd5e1;
 }
 
 .search-input:focus,

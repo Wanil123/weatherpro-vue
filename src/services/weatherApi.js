@@ -1,4 +1,6 @@
 import axios from 'axios'
+import { parseCityQuery, pickPlace } from '../utils/cityQuery'
+import { apiBase } from './backend'
 
 // ────────────────────────────────────────────────────────────────────────────
 // Fournisseur météo : Open-Meteo (100 % gratuit, AUCUNE clé API requise).
@@ -92,25 +94,69 @@ function ensureNotAborted(signal) {
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
 }
 
+function isAbortError(error) {
+  return error?.name === 'AbortError'
+    || error?.name === 'CanceledError'
+    || error?.code === 'ERR_CANCELED'
+}
+
 async function getJson(url, params, signal) {
   const { data } = await axios.get(url, { params, signal, timeout: REQUEST_TIMEOUT })
   return data
 }
 
+// API Laravel optionnelle. Sans VITE_API_URL (GitHub Pages), on reste sur Open-Meteo.
+async function fromBackend(params, signal) {
+  const base = apiBase()
+  if (!base) return null
+  try {
+    const data = await getJson(`${base}/api/weather`, params, signal)
+    if (!data?.current || !data?.place) return null
+    return data
+  } catch (error) {
+    if (isAbortError(error)) throw error
+    const status = error?.response?.status
+    if (status === 404 || status === 422) throw new CityNotFoundError()
+    return null
+  }
+}
+
 // ── Appels bas niveau ───────────────────────────────────────────────────────
 async function geocodeCity(city, signal, lang) {
-  const data = await getJson(GEOCODE_URL, { name: city, count: 1, language: lang, format: 'json' }, signal)
-  const r = data?.results?.[0]
-  if (!r) throw new CityNotFoundError()
-  return { name: r.name, country: r.country || r.country_code || '', lat: r.latitude, lon: r.longitude }
+  const parsed = parseCityQuery(city)
+  if (!parsed.name) throw new CityNotFoundError()
+
+  const data = await getJson(GEOCODE_URL, {
+    name: parsed.name,
+    count: 8,
+    language: lang,
+    format: 'json'
+  }, signal)
+
+  const place = pickPlace(data?.results, parsed)
+  if (!place) throw new CityNotFoundError()
+
+  return {
+    name: place.name,
+    country: place.country || place.country_code || '',
+    countryCode: place.country_code || '',
+    lat: place.latitude,
+    lon: place.longitude
+  }
 }
 
 async function reverseGeocode(lat, lon, signal, lang) {
   try {
     const data = await getJson(REVERSE_URL, { latitude: lat, longitude: lon, localityLanguage: lang }, signal)
-    return { name: data?.city || data?.locality || '—', country: data?.countryCode || '' }
+    return {
+      name: data?.city || data?.locality || '—',
+      country: data?.countryName || '',
+      countryCode: data?.countryCode || '',
+      lat,
+      lon
+    }
   } catch {
-    return { name: '—', country: '' } // le géocodage inversé est un « nice-to-have »
+    return { name: '—', country: '', countryCode: '', lat, lon }
   }
 }
 
@@ -141,6 +187,12 @@ export async function getWeatherByCity(city, signal, lang = 'fr') {
   const cached = getFromCache(cacheKey, CACHE_TTL)
   if (cached) return cached
 
+  const remote = await fromBackend({ q: city.trim(), lang }, signal)
+  if (remote) {
+    setToCache(cacheKey, remote)
+    return remote
+  }
+
   const place = await geocodeCity(city.trim(), signal, lang)
   const forecast = await fetchForecast(place.lat, place.lon, signal, lang)
   const result = pack(place, forecast)
@@ -154,6 +206,12 @@ export async function getWeatherByCoords(lat, lon, signal, lang = 'fr') {
   const cacheKey = `coords:${lat.toFixed(2)}:${lon.toFixed(2)}:${lang}`
   const cached = getFromCache(cacheKey, CACHE_TTL)
   if (cached) return cached
+
+  const remote = await fromBackend({ lat, lon, lang }, signal)
+  if (remote) {
+    setToCache(cacheKey, remote)
+    return remote
+  }
 
   const [place, forecast] = await Promise.all([
     reverseGeocode(lat, lon, signal, lang),

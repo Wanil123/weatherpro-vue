@@ -216,6 +216,10 @@ const orbColor2 = computed(() => {
     0 0 100px rgba(167,139,250,0.05);
 }
 
+@media (max-width: 640px) {
+  .moon { top: 132px; right: -18px; width: 52px; height: 52px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .orb,
   .sun,

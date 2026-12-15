@@ -5,7 +5,7 @@
     :aria-label="t('historyAria')"
   >
     <div class="flex items-center justify-between mb-4">
-      <h3 class="text-sm font-semibold flex items-center gap-2 text-white/60 uppercase tracking-wider">
+      <h3 class="text-sm font-semibold flex items-center gap-2 text-slate-200 uppercase tracking-wider">
         <svg class="w-4 h-4 text-violet-400/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
@@ -40,17 +40,17 @@
         role="listitem"
         :aria-label="t('searchCity', { city })"
       >
-        <svg class="w-3.5 h-3.5 text-white/40 group-hover:text-violet-400/80 transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+        <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-300 transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        <span class="text-sm text-white/65 group-hover:text-white/95 transition-colors duration-300 truncate max-w-[160px]">{{ city }}</span>
+        <span class="text-sm text-slate-200 group-hover:text-white transition-colors duration-300 truncate max-w-[160px]">{{ city }}</span>
       </button>
 
       <div
         v-if="!items.length"
         key="empty"
-        class="text-white/40 text-xs flex items-center gap-2 py-2"
+        class="text-slate-300 text-sm flex items-center gap-2 py-2"
       >
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />

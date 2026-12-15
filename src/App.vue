@@ -11,7 +11,7 @@
     <div class="max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-8 md:py-12">
 
       <!-- Header -->
-      <header class="flex items-center justify-between mb-6 sm:mb-10">
+      <header class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-6 sm:mb-10">
         <div class="flex items-center gap-3 sm:gap-4">
           <div class="relative logo-float">
             <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center border-gradient"
@@ -26,12 +26,15 @@
             <h1 class="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-gradient-brand">
               {{ t('appTitle') }}
             </h1>
-            <p class="text-[10px] sm:text-[11px] text-white/40 tracking-wider uppercase hidden sm:block">{{ t('appSubtitle') }}</p>
+            <p class="text-[11px] sm:text-xs text-slate-300 tracking-wider uppercase hidden sm:block">{{ t('appSubtitle') }}</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3">
-          <!-- Language toggle -->
+        <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <nav class="main-nav" :aria-label="t('mainNav')">
+            <RouterLink to="/" class="nav-link">{{ t('navForecast') }}</RouterLink>
+            <RouterLink to="/decision" class="nav-link">{{ t('navDecision') }}</RouterLink>
+          </nav>
           <button
             type="button"
             @click="toggleLang"
@@ -44,96 +47,42 @@
         </div>
       </header>
 
-      <!-- Content -->
-      <div class="space-y-5 sm:space-y-8">
-
-        <!-- Search -->
-        <SearchBar :loading="loading" @search="handleSearch" @geolocate="searchCurrentLocation" />
-
-        <!-- Greeting -->
-        <Transition name="slide-fade" mode="out-in">
-          <WeatherGreeting
-            v-if="current"
-            :key="(current?.city ?? 'pending') + '-' + lang"
-            :city="current.city"
-            :isNight="current.isNight"
-            :temperature="current.temperature"
-          />
-        </Transition>
-
-        <!-- Skeletons -->
-        <template v-if="loading && !current">
-          <div class="grid md:grid-cols-2 gap-4 sm:gap-5">
-            <SkeletonLoader type="current" />
-            <SkeletonLoader type="details" />
-          </div>
-          <SkeletonLoader type="forecast" />
-        </template>
-
-        <!-- Weather data -->
-        <template v-else>
-          <Transition name="slide-fade" mode="out-in">
-            <div v-if="current" :key="current.city + '-main'" class="grid md:grid-cols-2 gap-4 sm:gap-5">
-              <CurrentWeather :data="current" />
-              <WeatherDetails :data="current" />
-            </div>
-          </Transition>
-
-          <Transition name="slide-fade" mode="out-in">
-            <ForecastList v-if="forecast.length" :key="(current?.city ?? 'pending') + '-forecast'" :items="forecast" />
-          </Transition>
-        </template>
-
-        <!-- Favorites & History -->
-        <div class="grid md:grid-cols-2 gap-4 sm:gap-5">
-          <FavoritesPanel @select="handleSearch" />
-          <SearchHistory :items="history" @select="handleSearch" @clear="clearHistory" />
-        </div>
-      </div>
+      <RouterView />
 
       <!-- Footer -->
       <footer class="mt-12 sm:mt-16 pt-6 sm:pt-8 border-t border-white/5 text-center">
-        <p class="text-[10px] sm:text-xs text-white/40">
+        <p class="text-xs text-slate-300">
           {{ t('footerData') }}
-          <a href="https://openweathermap.org/" target="_blank" rel="noopener noreferrer"
-             class="text-white/60 hover:text-sky-400 transition-colors duration-300 underline-offset-2 hover:underline">
-            OpenWeatherMap
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer"
+             class="text-slate-100 hover:text-sky-300 transition-colors duration-300 underline-offset-2 hover:underline">
+            Open-Meteo
           </a>
           · {{ t('footerBuilt') }}
         </p>
       </footer>
     </div>
 
-    <LoadingSpinner v-if="loading && current" />
   </main>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
-import SearchBar from './components/SearchBar.vue'
-import CurrentWeather from './components/CurrentWeather.vue'
-import ForecastList from './components/ForecastList.vue'
-import WeatherDetails from './components/WeatherDetails.vue'
-import SearchHistory from './components/SearchHistory.vue'
-import FavoritesPanel from './components/FavoritesPanel.vue'
-import LoadingSpinner from './components/LoadingSpinner.vue'
-import SkeletonLoader from './components/SkeletonLoader.vue'
+import { RouterLink, RouterView } from 'vue-router'
 import WeatherBackground from './components/WeatherBackground.vue'
 import ToastNotifications from './components/ToastNotifications.vue'
 import ParticleCanvas from './components/ParticleCanvas.vue'
-import WeatherGreeting from './components/WeatherGreeting.vue'
 import { useWeather } from './composables/useWeather'
-import { useGeolocation } from './composables/useGeolocation'
-import { useLocalStorage } from './composables/useLocalStorage'
 import { themeFromCondition } from './utils/themes'
 import { useI18n } from './i18n/useI18n'
-
-const DEFAULT_CITY = 'Montréal, CA'
+import { useFavoritesStore } from './stores/favorites'
 
 const { t, lang, toggleLang } = useI18n()
-const { current, forecast, fetchByCity, fetchByCoords, loading } = useWeather()
-const { getCoords } = useGeolocation()
-const { value: history, push: pushHistory, clear: clearHistory } = useLocalStorage('wp_history', [])
+const { current } = useWeather()
+const favorites = useFavoritesStore()
+
+onMounted(() => {
+  favorites.pull()
+})
 
 // Mousemove throttle via rAF (au lieu d'écrire sur chaque pixel)
 const mouseX = ref(0)
@@ -177,54 +126,6 @@ watch(themeKey, (val) => {
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.setAttribute('content', THEME_COLORS[val] || THEME_COLORS.Night)
 })
-
-async function handleSearch(city) {
-  if (!city?.trim()) return
-  try {
-    const ok = await fetchByCity(city.trim())
-    if (ok) pushHistory(city.trim())
-  } catch {
-    // useWeather gère déjà les notifications d'erreur
-  }
-}
-
-async function searchCurrentLocation() {
-  try {
-    const coords = await getCoords()
-    if (!coords) return
-    await fetchByCoords(coords.lat, coords.lon)
-  } catch {
-    // silent — notifications gérées par les composables
-  }
-}
-
-// Re-fetch quand la langue change (pour récupérer les descriptions traduites côté API)
-watch(lang, async () => {
-  if (current.value?.city) {
-    try {
-      await fetchByCity(`${current.value.city}, ${current.value.country}`)
-    } catch { /* silent */ }
-  }
-})
-
-onMounted(async () => {
-  try {
-    const coords = await getCoords({ silent: true })
-    if (coords) {
-      await fetchByCoords(coords.lat, coords.lon)
-    } else {
-      await handleSearch(DEFAULT_CITY)
-    }
-  } catch {
-    // Si tout échoue, on tente au moins la ville par défaut
-    await handleSearch(DEFAULT_CITY)
-  }
-})
-
-watch(current, (val) => {
-  if (typeof document === 'undefined') return
-  document.title = val?.city ? `${val.city} — WeatherPro` : 'WeatherPro'
-})
 </script>
 
 <style>
@@ -242,19 +143,57 @@ watch(current, (val) => {
   50% { transform: translateY(-3px); }
 }
 
+.empty-card {
+  padding: 1.5rem 1.25rem;
+  border-radius: 1rem;
+  background: rgba(8, 12, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+}
+
+.empty-kicker {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  font-weight: 600;
+}
+
+.empty-title {
+  margin-top: 0.4rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.empty-text {
+  margin-top: 0.55rem;
+  max-width: 38rem;
+  color: #cbd5e1;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
 .lang-toggle {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   padding: 0.5rem 0.75rem;
-  min-height: 36px;
+  min-height: 44px;
   border-radius: 0.75rem;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
   cursor: pointer;
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.75);
+  color: #e2e8f0;
 }
 
 .lang-toggle:hover {
@@ -267,6 +206,34 @@ watch(current, (val) => {
 .lang-toggle:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.5);
+}
+
+.main-nav {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.75rem;
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-link.router-link-active {
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(125, 211, 252, 0.35);
+  color: #f0f9ff;
 }
 
 .lang-flag { font-size: 0.875rem; line-height: 1; }

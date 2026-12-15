@@ -1,4 +1,4 @@
-// Mapping de la condition OpenWeather → thème visuel.
+// Mapping de la condition (codes WMO) → thème visuel.
 // Plus exhaustif que la version précédente (gère Mist/Fog/Drizzle/Tornado…)
 const THEME_MAP = {
   Clear: 'Clear',
