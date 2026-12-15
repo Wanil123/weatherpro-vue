@@ -1,10 +1,11 @@
+import process from 'node:process'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig({
   // Servi sous https://wanil123.github.io/weatherpro-vue/
-  base: '/weatherpro-vue/',
+  base: process.env.VITE_PUBLIC_BASE || '/',
   plugins: [vue()],
 
   resolve: {

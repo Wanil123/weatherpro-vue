@@ -34,7 +34,7 @@ npm install
 npm run dev
 ```
 
-Ouvrir http://localhost:3000/weatherpro-vue/
+Ouvrir http://localhost:3000/
 
 ```bash
 npm test
@@ -56,7 +56,7 @@ Laisser la variable vide pour GitHub Pages. Le front appelle alors Open-Meteo di
 docker compose up --build
 ```
 
-- Front : http://localhost:3000/weatherpro-vue/
+- Front : http://localhost:3000/
 - API : http://localhost:8000
 - MySQL : port 3306, base `weatherpro`, utilisateur `weather`, mot de passe `weather`
 
@@ -92,7 +92,7 @@ Les routes de favoris attendent le header `X-Client-Id`.
 
 ## GitHub Pages
 
-`vite.config.js` a `base: '/weatherpro-vue/'`. La démo est servie depuis la branche `gh-pages`. Ne pas définir `VITE_API_URL` au moment du build, sinon le site en ligne chercherait une API qui n’est pas là.
+GitHub Actions publie la démo après les tests du front et de l’API sur main. Le build Pages utilise `VITE_PUBLIC_BASE=/weatherpro-vue/`. Sur Netlify et en local, la base est `/`. La démo publique interroge Open-Meteo directement.
 
 ## Captures
 
