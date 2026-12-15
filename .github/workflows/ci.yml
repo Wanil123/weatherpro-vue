@@ -57,3 +57,18 @@ jobs:
     steps:
       - id: publish
         uses: actions/deploy-pages@v4
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d
+      - name: Vérifier le démarrage
+        run: |
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 http://localhost:8000/up
+          curl --fail http://localhost:3000/
+          curl --fail -H "X-Client-Id: ci-smoke" http://localhost:8000/api/favorites
+      - if: failure()
+        run: docker compose logs --tail=60
+
