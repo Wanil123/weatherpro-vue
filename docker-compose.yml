@@ -1,0 +1,53 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: weatherpro
+      MYSQL_USER: weather
+      MYSQL_PASSWORD: weather
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uweather", "-pweather", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  api:
+    build: ./api
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: WeatherPro
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: base64:S2xpQfCjLKkcPpDTe3DpyPRlqGeKc+GUBftpHTRbb64=
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: weatherpro
+      DB_USERNAME: weather
+      DB_PASSWORD: weather
+      CACHE_STORE: database
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      LOG_CHANNEL: stderr
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      VITE_API_URL: http://localhost:8000
+    depends_on:
+      - api
+
+volumes:
+  dbdata:

@@ -7,7 +7,7 @@
     <!-- En-tête -->
     <div class="flex items-center justify-between mb-3">
       <div>
-        <div class="text-[10px] font-medium text-white/45 uppercase tracking-wider">{{ item.date }}</div>
+        <div class="text-[11px] font-medium text-slate-300 uppercase tracking-wider">{{ item.date }}</div>
         <div class="text-sm font-bold text-white/95">{{ item.day }}</div>
       </div>
     </div>
@@ -22,8 +22,8 @@
       <span class="text-xl font-bold text-white/95 font-mono">
         {{ tempMaxRounded }}°<span class="sr-only"> {{ t('degreesCelsius') }}</span>
       </span>
-      <span class="text-sm text-white/25" aria-hidden="true">/</span>
-      <span class="text-sm text-white/50 font-mono">
+      <span class="text-sm text-slate-400" aria-hidden="true">/</span>
+      <span class="text-sm text-slate-300 font-mono">
         {{ tempMinRounded }}°<span class="sr-only"> {{ t('degreesCelsius') }}</span>
       </span>
     </div>
@@ -36,7 +36,7 @@
     </div>
 
     <!-- Précipitations -->
-    <div class="flex items-center justify-center gap-1.5 text-xs text-white/55">
+    <div class="flex items-center justify-center gap-1.5 text-xs text-slate-300">
       <svg class="w-3.5 h-3.5 text-sky-400/70" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
       </svg>

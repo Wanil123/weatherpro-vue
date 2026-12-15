@@ -1,201 +1,109 @@
-# 🌦️ WeatherPro
+# WeatherPro
 
-A modern, elegant Vue 3 weather application with real-time forecasts, geolocation, bilingual UI (FR/EN) and a polished dark luxury design.
+Application météo en Vue 3. Démo en ligne : [wanil123.github.io/weatherpro-vue](https://wanil123.github.io/weatherpro-vue/).
 
-![Vue](https://img.shields.io/badge/Vue.js-3.5-42b883?logo=vue.js&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-5-646cff?logo=vite&logoColor=white)
-![Pinia](https://img.shields.io/badge/Pinia-2.3-yellow)
-![Tailwind](https://img.shields.io/badge/Tailwind-3.4-38bdf8?logo=tailwindcss&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-blue)
+English: a Vue 3 weather app on Open-Meteo. Favourites stay in the browser. If `VITE_API_URL` is set, the same calls go through a small Laravel API that caches the forecast and stores favourites. Docker Compose runs the front, the API and MySQL. GitHub Pages does not need the API.
 
----
+## Ce que ça fait
 
-## ✨ Features
+- Recherche d’une ville. `Paris, FR` et `Montréal, CA` marchent.
+- Si la géolocalisation est refusée, Montréal s’affiche quand même.
+- Prévisions sur 5 jours, favoris, historique.
+- Français et anglais. Changer de langue ne relance pas une recherche cassée.
+- Page Décision, en Quasar : quelques villes côte à côte, avec un score pour « est-ce agréable de sortir ».
 
-- 🌍 **Real-time weather** for any city via the free Open-Meteo API (no API key required)
-- 📍 **Geolocation** with graceful permission handling
-- 🗓️ **5-day forecast** with daily aggregation
-- ⭐ **Favorites & search history** (persisted in `localStorage`)
-- 🌐 **Bilingual** UI : French / English with auto-detection & live switch
-- 🎨 **Premium animated weather backgrounds** (clear, clouds, rain, snow, thunderstorm, fog, night)
-- ✨ **Canvas effects** : aurora bands, adaptive particles, parallax
-- ♿ **Accessibility-first** : ARIA, focus-visible everywhere, `prefers-reduced-motion` honored, screen-reader friendly toasts
-- 🎯 **Performance** : adaptive particle count, debounced resize, rAF-throttled mouse, LRU cache, cached gradient sprites
-- 📱 **Mobile-first** responsive, touch-targets ≥ 44 px, viewport-fit support
-- 🌗 **Dynamic `theme-color`** meta synced with the current weather
+Les données viennent d’[Open-Meteo](https://open-meteo.com/). Il n’y a pas de clé API.
 
----
+## Stack
 
-## 📸 Preview
+| | |
+| --- | --- |
+| Front | Vue 3, Vite, Pinia, Vue Router, Tailwind |
+| Page Décision | Quasar (chargé seulement sur cette page) |
+| API | Laravel, dans `api/` |
+| Base | MySQL 8 avec Docker, SQLite pour les tests PHP |
+| Tests | Vitest, PHPUnit |
+| CI | GitHub Actions : lint, tests, build |
 
-The interface dynamically changes its background, particles and color palette based on the current weather and time of day.
+## Front seul
 
-| State        | Visual                                                      |
-| ------------ | ----------------------------------------------------------- |
-| Clear day    | Warm amber orb, soft sun glow, gentle fireflies             |
-| Rain         | Falling raindrops canvas, deep-blue gradient, drifting cloud |
-| Thunderstorm | Sporadic lightning flash (WCAG-safe), heavy rain            |
-| Night        | Aurora bands, twinkling stars, crescent moon                |
-
----
-
-## 🛠️ Tech stack
-
-| Layer            | Library                                                          |
-| ---------------- | ---------------------------------------------------------------- |
-| Framework        | [Vue 3.5](https://vuejs.org/) (Composition API + `<script setup>`) |
-| Build            | [Vite 5](https://vitejs.dev/)                                      |
-| State            | [Pinia 2](https://pinia.vuejs.org/)                                |
-| Styling          | [Tailwind CSS 3](https://tailwindcss.com/) + CSS Custom Properties |
-| HTTP             | [Axios](https://axios-http.com/) with `AbortController` + LRU cache |
-| Dates            | [Day.js](https://day.js.org/) with locale support                  |
-| API              | [OpenWeatherMap](https://openweathermap.org/api)                   |
-
----
-
-## 📂 Project structure
-
-```
-src/
-├── App.vue                    # Root component
-├── main.js                    # Vue bootstrap (global errorHandler, ripple directive)
-├── assets/styles.css          # Tailwind + design tokens (CSS variables)
-├── components/
-│   ├── SearchBar.vue
-│   ├── CurrentWeather.vue
-│   ├── WeatherDetails.vue
-│   ├── ForecastList.vue / ForecastCard.vue
-│   ├── FavoritesPanel.vue / SearchHistory.vue
-│   ├── WeatherBackground.vue  # Animated CSS background per weather theme
-│   ├── ParticleCanvas.vue     # Adaptive canvas particles
-│   ├── AuroraEffect.vue       # Canvas aurora bands (night only)
-│   ├── WeatherGreeting.vue    # Typing-effect greeting (a11y-safe)
-│   ├── ToastNotifications.vue # ARIA-live + pause on hover/focus
-│   ├── LoadingSpinner.vue / SkeletonLoader.vue
-│   ├── ThemeToggle.vue
-│   └── icons/                 # WeatherIcon dispatcher + SVG variants
-├── composables/
-│   ├── useWeather.js          # Fetch + format + abort handling
-│   ├── useGeolocation.js      # Permission, validation, timeout fallback
-│   ├── useLocalStorage.js     # Safe persistence (Safari private mode aware)
-│   ├── useTilt.js             # 3D tilt (RAF-throttled, hover:none aware)
-│   └── useAnimatedNumber.js   # Eased counter (prefers-reduced-motion aware)
-├── directives/vRipple.js      # Material ripple (memory-safe)
-├── i18n/                      # fr.js / en.js + useI18n.js
-├── services/weatherApi.js     # Axios client + LRU cache + AbortController + timeout
-├── stores/                    # Pinia (favorites, notifications)
-└── utils/                     # formatters, themes, weatherIcons
-```
-
----
-
-## 🚀 Getting started
-
-### Prerequisites
-
-- **Node.js ≥ 18** (Vite 5 requires it)
-- An **OpenWeatherMap API key** (free tier: 1 000 calls / day) — [get one here](https://openweathermap.org/api)
-
-### Install
+Node 20 ou plus.
 
 ```bash
-git clone <your-repo>
-cd weatherpro-vue
 npm install
-```
-
-### Configure the API key
-
-```bash
-# Linux / macOS
-cp .env.example .env
-
-# Windows PowerShell
-Copy-Item .env.example .env
-```
-
-Then edit `.env` :
-
-```ini
-VITE_OPENWEATHER_KEY=your_api_key_here
-```
-
-> ⚠️ **Security note.** Any `VITE_*` variable is inlined into the client bundle and therefore visible to anyone who inspects your site. For production deployments, proxy the request through a serverless function (Cloudflare Worker, Vercel Edge Function, Netlify Function) that keeps the key server-side, or restrict the key by referrer/IP on the OpenWeather dashboard.
-
-### Develop
-
-```bash
 npm run dev
-# → http://localhost:5173
 ```
 
-### Build & preview
+Ouvrir http://localhost:3000/weatherpro-vue/
 
 ```bash
-npm run build      # outputs to dist/
-npm run preview    # serves the built bundle
+npm test
+npm run lint
+npm run build
 ```
 
----
+Copier `.env.example` vers `.env` seulement si tu veux pointer vers l’API :
 
-## ⚙️ Environment variables
+```bash
+VITE_API_URL=http://localhost:8000
+```
 
-| Variable               | Required | Description                          |
-| ---------------------- | -------- | ------------------------------------ |
-| `VITE_OPENWEATHER_KEY` | ✅ Yes   | Your OpenWeatherMap API key          |
+Laisser la variable vide pour GitHub Pages. Le front appelle alors Open-Meteo directement.
 
----
+## Avec Docker
 
-## ♿ Accessibility
+```bash
+docker compose up --build
+```
 
-WeatherPro takes accessibility seriously :
+- Front : http://localhost:3000/weatherpro-vue/
+- API : http://localhost:8000
+- MySQL : port 3306, base `weatherpro`, utilisateur `weather`, mot de passe `weather`
 
-- Skip-to-content link at the top of the page
-- Semantic HTML (`<main>`, `<header>`, `<footer>`, `<section role="region">`, `<dl>` for paired data)
-- All interactive elements have `aria-label`, `aria-pressed`, `aria-busy` or `aria-live` where appropriate
-- `:focus-visible` rings everywhere — no `outline: none` without a replacement
-- Toast notifications use a polite + assertive `aria-live` split
-- Toasts pause on hover / focus and resume on leave
-- Animations honor `prefers-reduced-motion: reduce` at the CSS and JS level
-- Color contrast tuned for WCAG AA on dark backgrounds
-- Touch targets ≥ 44 × 44 px (WCAG 2.5.5)
-- Lightning visuals are **single-flash** (no strobing) to meet WCAG 2.3.1
+Le conteneur front a `VITE_API_URL=http://localhost:8000`. Les favoris sont aussi envoyés à l’API. L’identifiant est un id au hasard dans `localStorage`, envoyé dans `X-Client-Id`. Ce n’est pas un compte.
 
----
+## API Laravel
 
-## 🌐 Internationalization
+Sans Docker :
 
-Add a new language in 3 steps :
+```bash
+cd api
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+php artisan test
+php artisan serve
+```
 
-1. Duplicate `src/i18n/en.js` → `src/i18n/<code>.js` and translate values
-2. Register it in `src/i18n/useI18n.js` (`messages` + `SUPPORTED`)
-3. (Optional) add it to the RTL list if applicable
+Le `.env` d’exemple utilise SQLite. Docker passe sur MySQL.
 
-Interpolation pattern : `t('weatherLoaded', { city: 'Paris' })`.
+| Méthode | Chemin | |
+| --- | --- | --- |
+| GET | `/api/weather?q=Paris,FR&lang=fr` | météo, gardée 10 minutes |
+| GET | `/api/weather?lat=45.5&lon=-73.6` | pareil, par coordonnées |
+| GET | `/api/favorites` | liste du navigateur |
+| POST | `/api/favorites` | `{ "name": "Paris, FR" }` |
+| DELETE | `/api/favorites/{id}` | retire une ville |
+| DELETE | `/api/favorites` | vide la liste |
 
----
+Les routes de favoris attendent le header `X-Client-Id`.
 
-## 🧪 Available scripts
+## GitHub Pages
 
-| Command              | What it does                       |
-| -------------------- | ---------------------------------- |
-| `npm run dev`        | Start the dev server with HMR      |
-| `npm run build`      | Production build to `dist/`        |
-| `npm run preview`    | Serve the production build locally |
+`vite.config.js` a `base: '/weatherpro-vue/'`. La démo est servie depuis la branche `gh-pages`. Ne pas définir `VITE_API_URL` au moment du build, sinon le site en ligne chercherait une API qui n’est pas là.
 
----
+## Captures
 
-## 🩹 Known limitations
+Accueil, Montréal chargé sans géolocalisation.
 
-- The **UV Index** field is not provided by `/data/2.5/weather` and is therefore displayed as `—`. Switching to OneCall 3.0 (paid tier) would expose it.
-- The API key is **client-side** by design of Vite env handling — proxy it for production.
+![Accueil WeatherPro](docs/accueil.png)
 
----
+Page Décision.
 
-## 📜 License
+![Page Décision](docs/decision.png)
 
-MIT — feel free to fork, learn and adapt.
+Vue téléphone.
 
----
-
-Built with ❤️, Vue 3 and a lot of midnight coffee.
+![WeatherPro sur mobile](docs/mobile.png)

@@ -13,18 +13,20 @@ function isAbortError(e) {
       || e?.code === 'ERR_CANCELED'
 }
 
+// État partagé : le fond (App) et la page d'accueil lisent la même météo.
+const current = ref(null)
+const forecast = ref([])
+const loading = ref(false)
+const error = ref(null)
+
 export function useWeather() {
-  const current = ref(null)
-  const forecast = ref([])
-  const loading = ref(false)
-  const error = ref(null)
   const { t, lang } = useI18n()
 
   function notify() { return useNotificationStore() }
 
   function handleError(e) {
     if (isAbortError(e)) return false
-    error.value = e?.message || 'Unknown error'
+    error.value = e?.code || 'ERROR'
 
     const status = e?.response?.status
     if (e?.code === 'CITY_NOT_FOUND' || status === 404) {
@@ -37,9 +39,10 @@ export function useWeather() {
     return false
   }
 
-  async function fetchByCity(city) {
+  async function fetchByCity(city, options = {}) {
+    const silent = options.silent === true
     if (!isApiConfigured()) {
-      notify().error(t('apiNotConfigured'), t('notifError'))
+      if (!silent) notify().error(t('apiNotConfigured'), t('notifError'))
       return false
     }
     if (!city || typeof city !== 'string') return false
@@ -54,15 +57,20 @@ export function useWeather() {
       forecast.value = formatForecastList(raw, lang.value)
       return true
     } catch (e) {
+      if (silent) {
+        if (!isAbortError(e)) error.value = e?.code || 'ERROR'
+        return false
+      }
       return handleError(e)
     } finally {
       loading.value = false
     }
   }
 
-  async function fetchByCoords(lat, lon) {
+  async function fetchByCoords(lat, lon, options = {}) {
+    const silent = options.silent === true
     if (!isApiConfigured()) {
-      notify().error(t('apiNotConfigured'), t('notifError'))
+      if (!silent) notify().error(t('apiNotConfigured'), t('notifError'))
       return false
     }
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return false
@@ -75,7 +83,7 @@ export function useWeather() {
       const raw = await getWeatherByCoords(lat, lon, signal, lang.value)
       current.value = formatCurrent(raw, lang.value)
       forecast.value = formatForecastList(raw, lang.value)
-      if (current.value?.city) {
+      if (!silent && current.value?.city) {
         notify().success(
           t('weatherLoaded', { city: current.value.city }),
           t('locationTitle')
@@ -84,8 +92,8 @@ export function useWeather() {
       return true
     } catch (e) {
       if (isAbortError(e)) return false
-      error.value = e?.message || 'Unknown error'
-      notify().error(t('geoError'), t('geoErrorTitle'))
+      error.value = e?.code || 'ERROR'
+      if (!silent) notify().error(t('geoError'), t('geoErrorTitle'))
       return false
     } finally {
       loading.value = false

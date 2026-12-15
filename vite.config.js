@@ -18,7 +18,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'vendor': ['vue', 'pinia'],
+          'vendor': ['vue', 'pinia', 'vue-router'],
           'utils': ['axios', 'dayjs']
         }
       }
@@ -29,10 +29,16 @@ export default defineConfig({
     minify: 'esbuild'
   },
 
-  // Optimisation du dev server
   server: {
+    host: '0.0.0.0',
     port: 3000,
-    open: true
+    strictPort: true,
+    open: false
+  },
+
+  test: {
+    environment: 'happy-dom',
+    include: ['src/**/*.test.js']
   },
 
   // Preview server

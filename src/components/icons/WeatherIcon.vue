@@ -43,7 +43,6 @@ const iconComponent = computed(() => {
   const code = (props.code || '').toString().trim().toLowerCase()
   const found = iconComponents[code]
   if (!found && import.meta.env.DEV && code) {
-    // eslint-disable-next-line no-console
     console.warn(`[WeatherIcon] Code "${props.code}" inconnu, fallback utilisé.`)
   }
   return found || defaultIcon

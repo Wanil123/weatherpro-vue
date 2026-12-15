@@ -5,6 +5,9 @@ export default {
   footerData: 'Data by',
   footerBuilt: 'Built with Vue.js',
   skipToContent: 'Skip to content',
+  mainNav: 'Main navigation',
+  navForecast: 'Forecast',
+  navDecision: 'Decision',
   langSwitchAria: 'Switch to {to}',
   langLabel: 'EN',
   degreesCelsius: 'degrees Celsius',
@@ -98,8 +101,13 @@ export default {
   notifInfo: 'Info',
 
   // useWeather errors
-  apiNotConfigured: 'OpenWeather API key not configured. Check your .env file',
-  cityNotFound: 'City not found. Try the format "City, CountryCode" (e.g. Paris, FR)',
+  apiNotConfigured: 'The weather service is not responding right now.',
+  cityNotFound: 'City not found. Try "Paris" or "Paris, FR".',
+  emptyKicker: 'Nothing to show',
+  emptyTitle: 'Pick a city',
+  emptyText: 'Location is off, or the last search did not match. You can open an example below.',
+  tryMontreal: 'Show Montreal',
+  tryParis: 'Show Paris',
   cityNotFoundTitle: 'City not found',
   apiInvalid: 'Invalid or expired API key. Check your configuration.',
   apiInvalidTitle: 'Authentication error',
@@ -124,5 +132,19 @@ export default {
 
   // Favorites toggle
   cityAddedToFavorites: '{city} added to favorites',
-  cityRemovedFromFavorites: '{city} removed from favorites'
+  cityRemovedFromFavorites: '{city} removed from favorites',
+
+  // Decision page
+  decisionKicker: 'Out or in',
+  decisionTitle: 'From weather to a decision',
+  decisionText: 'A few cities compared on temperature, wind and rain risk. The higher score is the nicer place to be outside.',
+  decisionLoading: 'Loading cities…',
+  decisionBest: 'Best pick: {city}',
+  decisionColCity: 'City',
+  decisionColTemp: 'Temperature',
+  decisionColWind: 'Wind',
+  decisionColRain: 'Rain',
+  decisionColScore: 'Score',
+  decisionEmpty: 'No city to compare right now.',
+  decisionRetry: 'Reload'
 }

@@ -15,9 +15,9 @@
         <div class="space-y-1.5 sm:space-y-2 min-w-0 flex-1">
           <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
             <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white truncate" :title="data.city">{{ data.city }}</h2>
-            <span v-if="data.country" class="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider rounded-md flex-shrink-0"
-                  style="background: rgba(14, 165, 233, 0.15); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.2);">
-              {{ data.country }}
+            <span v-if="data.countryCode || data.country" class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider rounded-md flex-shrink-0"
+                  style="background: rgba(14, 165, 233, 0.15); color: #e0f2fe; border: 1px solid rgba(14, 165, 233, 0.35);">
+              {{ data.countryCode || data.country }}
             </span>
             <button
               type="button"
@@ -27,13 +27,13 @@
               :aria-label="isFavorite ? t('removeFavorite') : t('addFavorite')"
             >
               <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5 transition-all duration-300"
-                :class="isFavorite ? 'text-amber-400 fill-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.4)]' : 'text-white/40 fill-transparent'"
+                :class="isFavorite ? 'text-amber-300 fill-amber-300 drop-shadow-[0_0_8px_rgba(251,191,36,0.4)]' : 'text-slate-300 fill-transparent'"
                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
               </svg>
             </button>
           </div>
-          <div class="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-[13px] text-white/45">
+          <div class="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-[13px] text-slate-300">
             <span class="capitalize truncate">{{ data.date }}</span>
             <span class="w-1 h-1 rounded-full bg-white/20 flex-shrink-0" aria-hidden="true" />
             <span class="font-mono text-white/60">{{ data.localTime }}</span>
@@ -62,7 +62,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
             </div>
-            <span class="text-[10px] sm:text-xs text-white/55">{{ t('feelsLike') }}</span>
+            <span class="text-[11px] sm:text-xs text-slate-300">{{ t('feelsLike') }}</span>
             <span class="text-xs sm:text-sm font-semibold text-white/80 font-mono">
               {{ animatedFeels }}°
               <span class="sr-only">{{ t('degreesCelsius') }}</span>
@@ -74,7 +74,7 @@
       <!-- Description -->
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="h-[2px] w-6 sm:w-8 rounded-full bg-gradient-to-r from-sky-400/50 to-transparent" aria-hidden="true" />
-        <p class="text-xs sm:text-sm font-medium capitalize text-white/70 tracking-wide">{{ data.description }}</p>
+        <p class="text-xs sm:text-sm font-medium capitalize text-slate-200 tracking-wide">{{ data.description }}</p>
       </div>
     </div>
   </article>
@@ -107,7 +107,7 @@ const animatedFeels = useAnimatedNumber(feelsSource)
 // ID stable pour le favori (insensible à la casse / espaces)
 const cityWithCountry = computed(() => {
   const c = (props.data.city || '').trim()
-  const country = (props.data.country || '').trim()
+  const country = (props.data.countryCode || props.data.country || '').trim()
   return country ? `${c}, ${country}` : c
 })
 
@@ -151,8 +151,8 @@ function toggleFavorite() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
-  min-height: 32px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0.25rem;
   border-radius: 0.5rem;
   background: transparent;
@@ -175,7 +175,7 @@ function toggleFavorite() {
 .group:hover .icon-wrapper { transform: scale(1.1) rotate(3deg); }
 
 .temp-number {
-  background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.55) 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

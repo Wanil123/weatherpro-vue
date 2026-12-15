@@ -5,6 +5,9 @@ export default {
   footerData: 'Données par',
   footerBuilt: 'Conçu avec Vue.js',
   skipToContent: 'Aller au contenu',
+  mainNav: 'Navigation principale',
+  navForecast: 'Prévisions',
+  navDecision: 'Décision',
   langSwitchAria: 'Passer en {to}',
   langLabel: 'FR',
   degreesCelsius: 'degrés Celsius',
@@ -98,8 +101,13 @@ export default {
   notifInfo: 'Info',
 
   // useWeather errors
-  apiNotConfigured: 'Clé API OpenWeather non configurée. Vérifiez votre fichier .env',
-  cityNotFound: 'Ville introuvable. Essayez le format « Ville, CodePays » (ex. Paris, FR)',
+  apiNotConfigured: 'Le service météo ne répond pas pour le moment.',
+  cityNotFound: 'Ville introuvable. Essayez « Paris » ou « Paris, FR ».',
+  emptyKicker: 'Rien à afficher',
+  emptyTitle: 'Choisissez une ville',
+  emptyText: 'La position est désactivée, ou la dernière recherche n’a rien donné. Vous pouvez ouvrir un exemple ci-dessous.',
+  tryMontreal: 'Voir Montréal',
+  tryParis: 'Voir Paris',
   cityNotFoundTitle: 'Ville non trouvée',
   apiInvalid: 'Clé API invalide ou expirée. Vérifiez votre configuration.',
   apiInvalidTitle: "Erreur d'authentification",
@@ -124,5 +132,19 @@ export default {
 
   // Favorites toggle
   cityAddedToFavorites: '{city} ajoutée aux favoris',
-  cityRemovedFromFavorites: '{city} retirée des favoris'
+  cityRemovedFromFavorites: '{city} retirée des favoris',
+
+  // Page décision
+  decisionKicker: 'Sortir ou rester',
+  decisionTitle: 'De la météo à la décision',
+  decisionText: 'Quelques villes comparées sur la température, le vent et le risque de pluie. Le score le plus haut est celui où il fait le plus agréable d’être dehors.',
+  decisionLoading: 'Chargement des villes…',
+  decisionBest: 'Meilleur choix : {city}',
+  decisionColCity: 'Ville',
+  decisionColTemp: 'Température',
+  decisionColWind: 'Vent',
+  decisionColRain: 'Pluie',
+  decisionColScore: 'Score',
+  decisionEmpty: 'Aucune ville à comparer pour le moment.',
+  decisionRetry: 'Recharger'
 }
